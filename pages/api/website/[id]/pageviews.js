@@ -11,12 +11,13 @@ export default async (req, res) => {
     return badRequest(res);
   }
 
-  const start = new Date(+start_at);
-  const end = new Date(+end_at);
+  const websiteId = +id;
+  const startDate = new Date(+start_at);
+  const endDate = new Date(+end_at);
 
   const [pageviews, uniques] = await Promise.all([
-    getPageviews(+id, start, end, tz, unit, '*'),
-    getPageviews(+id, start, end, tz, unit, 'distinct session_id'),
+    getPageviews(websiteId, startDate, endDate, tz, unit, '*'),
+    getPageviews(websiteId, startDate, endDate, tz, unit, 'distinct session_id'),
   ]);
 
   return ok(res, { pageviews, uniques });
