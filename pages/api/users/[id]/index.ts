@@ -5,17 +5,17 @@ import { NextApiResponse } from 'next';
 import { NextApiRequestQueryBody } from 'interface/api/nextApi';
 import { User } from 'interface/api/models';
 
-export interface UserReqeustQuery {
+export interface UserRequestQuery {
   id: string;
 }
 
-export interface UserReqeustBody {
+export interface UserRequestBody {
   username: string;
   password: string;
 }
 
 export default async (
-  req: NextApiRequestQueryBody<UserReqeustQuery, UserReqeustBody>,
+  req: NextApiRequestQueryBody<UserRequestQuery, UserRequestBody>,
   res: NextApiResponse<User>,
 ) => {
   await useAuth(req, res);
