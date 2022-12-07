@@ -1,15 +1,12 @@
 import { Prisma } from '@prisma/client';
-import { NextApiRequestQueryBody } from 'interface/api/nextApi';
-import { checkAdmin } from 'lib/auth';
+import { NextApiRequestQueryBody } from 'lib/types';
 import { uuid } from 'lib/crypto';
 import { useAuth, useCors } from 'lib/middleware';
 import { NextApiResponse } from 'next';
 import { methodNotAllowed, ok } from 'next-basics';
-import { createWebsite, getAllWebsites, getWebsitesByUserId } from 'queries';
+import { createWebsite, getUserWebsites } from 'queries';
 
-export interface WebsitesRequestQuery {
-  include_all?: boolean;
-}
+export interface WebsitesRequestQuery {}
 
 export interface WebsitesRequestBody {
   name: string;
@@ -30,12 +27,7 @@ export default async (
   } = req.auth;
 
   if (req.method === 'GET') {
-    const { include_all } = req.query;
-
-    const isAdmin = await checkAdmin(userId);
-
-    const websites =
-      isAdmin && include_all ? await getAllWebsites() : await getWebsitesByUserId(userId);
+    const websites = await getUserWebsites(userId);
 
     return ok(res, websites);
   }
