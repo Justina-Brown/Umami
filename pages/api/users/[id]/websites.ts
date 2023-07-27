@@ -16,7 +16,6 @@ export default async (
 ) => {
   await useCors(req, res);
   await useAuth(req, res);
-
   const { user } = req.auth;
   const { id: userId } = req.query;
 
