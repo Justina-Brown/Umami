@@ -10,9 +10,19 @@ export interface PageviewStatsCriteria {
   endDate: Date;
   timezone?: string;
   unit?: string;
-  count?: string;
-  filters: object;
-  sessionKey?: string;
+  filters: {
+    url?: string;
+    referrer?: string;
+    title?: string;
+    browser?: string;
+    os?: string;
+    device?: string;
+    screen?: string;
+    language?: string;
+    country?: string;
+    region?: string;
+    city?: string;
+  };
 }
 
 export async function getPageviewStats(
@@ -25,15 +35,7 @@ export async function getPageviewStats(
 }
 
 async function relationalQuery(websiteId: string, criteria: PageviewStatsCriteria) {
-  const {
-    startDate,
-    endDate,
-    timezone = 'utc',
-    unit = 'day',
-    count = '*',
-    filters = {},
-    sessionKey = 'session_id',
-  } = criteria;
+  const { startDate, endDate, timezone = 'utc', unit = 'day', filters = {} } = criteria;
   const { getDateQuery, parseFilters, rawQuery } = prisma;
   const website = await loadWebsite(websiteId);
   const { filterQuery, joinSession } = parseFilters(filters);
@@ -42,7 +44,7 @@ async function relationalQuery(websiteId: string, criteria: PageviewStatsCriteri
     `
     select
       ${getDateQuery('website_event.created_at', unit, timezone)} x,
-      count(${count !== '*' ? `${count}${sessionKey}` : count}) y
+      count(*) y
     from website_event
       ${joinSession}
     where website_event.website_id = {{websiteId::uuid}}
@@ -52,24 +54,17 @@ async function relationalQuery(websiteId: string, criteria: PageviewStatsCriteri
     group by 1
     `,
     {
+      ...filters,
       websiteId,
       startDate: maxDate(startDate, website.resetAt),
       endDate,
       eventType: EVENT_TYPE.pageView,
-      ...filters,
     },
   );
 }
 
 async function clickhouseQuery(websiteId: string, criteria: PageviewStatsCriteria) {
-  const {
-    startDate,
-    endDate,
-    timezone = 'UTC',
-    unit = 'day',
-    count = '*',
-    filters = {},
-  } = criteria;
+  const { startDate, endDate, timezone = 'UTC', unit = 'day', filters = {} } = criteria;
   const { parseFilters, rawQuery, getDateStringQuery, getDateQuery } = clickhouse;
   const website = await loadWebsite(websiteId);
   const { filterQuery } = parseFilters(filters);
@@ -82,7 +77,7 @@ async function clickhouseQuery(websiteId: string, criteria: PageviewStatsCriteri
     from (
       select 
         ${getDateQuery('created_at', unit, timezone)} as t,
-        count(${count !== '*' ? 'distinct session_id' : count}) as y
+        count(*) as y
       from website_event
       where website_id = {websiteId:UUID}
         and created_at between {startDate:DateTime} and {endDate:DateTime}
