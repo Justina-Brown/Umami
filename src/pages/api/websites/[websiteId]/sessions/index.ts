@@ -5,7 +5,7 @@ import { NextApiRequestQueryBody, PageParams } from 'lib/types';
 import { NextApiResponse } from 'next';
 import { methodNotAllowed, ok, unauthorized } from 'next-basics';
 import { pageInfo } from 'lib/schema';
-import { getSessions } from 'queries';
+import { getWebsiteSessions } from 'queries';
 
 export interface ReportsRequestQuery extends PageParams {
   websiteId: string;
@@ -33,7 +33,7 @@ export default async (
       return unauthorized(res);
     }
 
-    const data = await getSessions(websiteId, {}, req.query);
+    const data = await getWebsiteSessions(websiteId, {}, req.query);
 
     return ok(res, data);
   }
