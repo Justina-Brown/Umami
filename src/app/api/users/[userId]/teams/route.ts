@@ -17,7 +17,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
 
   const { userId } = await params;
 
-  if (!auth.user.isAdmin && (!userId || auth.user.id !== userId)) {
+  if (auth.user.id !== userId && !auth.user.isAdmin) {
     return unauthorized();
   }
 
